@@ -1,4 +1,6 @@
+
 using Microsoft.Data.Sqlite;
+
 namespace Dictionary
 {
     public partial class Form1 : Form
@@ -6,6 +8,30 @@ namespace Dictionary
         public Form1()
         {
             InitializeComponent();
+        }
+
+        // Өгөгдлийн сангийн замыг авах
+        private string GetDbPath()
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "Toli");
+
+            Directory.CreateDirectory(folder);
+
+            string zam = Path.Combine(folder, "words.db");
+
+            if (!File.Exists(zam))
+            {
+                string ehFile = Path.Combine(
+                    AppContext.BaseDirectory, "words.db");
+
+                File.Copy(ehFile, zam);
+            }
+           
+            return zam;
+
         }
 
         private void Englsih_TextChanged(object sender, EventArgs e)
@@ -28,12 +54,12 @@ namespace Dictionary
 
         }
 
+        // Үг хайх
         private void haih_Click(object sender, EventArgs e)
         {
             try
             {
-                string zam = Path.Combine(
-                    AppContext.BaseDirectory, "words (1).db");
+                string zam = GetDbPath();
 
                 using var holbolt = new SqliteConnection(
                     $"Data Source={zam}");
@@ -41,8 +67,8 @@ namespace Dictionary
                 holbolt.Open();
 
                 string sql = @"SELECT eng, mon, rus FROM words
-                   WHERE eng = @eng OR mon = @mon OR rus = @rus
-                   LIMIT 1";
+                    WHERE eng = @eng OR mon = @mon OR rus = @rus
+                    LIMIT 1";
 
                 using var command = new SqliteCommand(sql, holbolt);
 
@@ -69,11 +95,12 @@ namespace Dictionary
             }
         }
 
+        // Үг нэмэх
         private void nemeh_Click(object sender, EventArgs e)
         {
             if (English.Text.Trim() == "" ||
-            Монгол.Text.Trim() == "" ||
-            Russian.Text.Trim() == "")
+                Монгол.Text.Trim() == "" ||
+                Russian.Text.Trim() == "")
             {
                 MessageBox.Show("Гурван талбарыг бүгдийг бөглөнө үү!");
                 return;
@@ -81,17 +108,18 @@ namespace Dictionary
 
             try
             {
-                string zam = Path.Combine(
-                    AppContext.BaseDirectory, "words (1).db");
+                string zam = GetDbPath();
 
                 using var holbolt = new SqliteConnection(
                     $"Data Source={zam}");
 
                 holbolt.Open();
 
-                string sql = "INSERT INTO words (eng, mon, rus) VALUES (@eng, @mon, @rus)";
+                string sql = @"INSERT INTO words (eng, mon, rus)
+                               VALUES (@eng, @mon, @rus)";
 
                 using var command = new SqliteCommand(sql, holbolt);
+
                 command.Parameters.AddWithValue("@eng", English.Text.Trim());
                 command.Parameters.AddWithValue("@mon", Монгол.Text.Trim());
                 command.Parameters.AddWithValue("@rus", Russian.Text.Trim());
@@ -106,6 +134,7 @@ namespace Dictionary
             }
         }
 
+        // Үг засах
         private void zasah_Click(object sender, EventArgs e)
         {
             if (English.Text.Trim() == "")
@@ -116,15 +145,16 @@ namespace Dictionary
 
             try
             {
-                string zam = Path.Combine(
-                    AppContext.BaseDirectory, "words (1).db");
+                string zam = GetDbPath();
 
-                using var holbolt = new SqliteConnection($"Data Source={zam}");
+                using var holbolt = new SqliteConnection(
+                    $"Data Source={zam}");
+
                 holbolt.Open();
 
                 string sql = @"UPDATE words
-                   SET mon = @mon, rus = @rus
-                   WHERE eng = @eng";
+                               SET mon = @mon, rus = @rus
+                               WHERE eng = @eng";
 
                 using var command = new SqliteCommand(sql, holbolt);
 
@@ -145,6 +175,7 @@ namespace Dictionary
             }
         }
 
+        // Үг устгах
         private void ustgah_Click(object sender, EventArgs e)
         {
             if (English.Text.Trim() == "")
@@ -155,15 +186,17 @@ namespace Dictionary
 
             try
             {
-                string zam = Path.Combine(
-                    AppContext.BaseDirectory, "words (1).db");
+                string zam = GetDbPath();
 
-                using var holbolt = new SqliteConnection($"Data Source={zam}");
+                using var holbolt = new SqliteConnection(
+                    $"Data Source={zam}");
+
                 holbolt.Open();
 
                 string sql = "DELETE FROM words WHERE eng = @eng";
 
                 using var command = new SqliteCommand(sql, holbolt);
+
                 command.Parameters.AddWithValue("@eng", English.Text.Trim());
 
                 int too = command.ExecuteNonQuery();
@@ -171,6 +204,7 @@ namespace Dictionary
                 if (too > 0)
                 {
                     MessageBox.Show("Үг амжилттай устгагдлаа!");
+
                     English.Clear();
                     Монгол.Clear();
                     Russian.Clear();
@@ -186,6 +220,7 @@ namespace Dictionary
             }
         }
 
+        // Талбаруудыг хоослох
         private void hoosloh_Click(object sender, EventArgs e)
         {
             English.Clear();
@@ -193,6 +228,7 @@ namespace Dictionary
             Russian.Clear();
         }
 
+        // Үг хадгалах
         private void hadgalah_Click(object sender, EventArgs e)
         {
             if (English.Text.Trim() == "")
@@ -203,30 +239,44 @@ namespace Dictionary
 
             try
             {
-                string zam = Path.Combine(
-                    AppContext.BaseDirectory, "words (1).db");
+                string zam = GetDbPath();
 
-                string savedZam = Path.Combine(
-                    AppContext.BaseDirectory, "saved.db");
+                string dataDir = Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.LocalApplicationData),
+                    "Toli");
 
-                using var holbolt = new SqliteConnection($"Data Source={zam}");
+                Directory.CreateDirectory(dataDir);
+
+                string savedZam = Path.Combine(dataDir, "saved.db");
+
+                if (!File.Exists(savedZam))
+                {
+                    File.Copy(
+                        Path.Combine(AppContext.BaseDirectory, "saved.db"),
+                        savedZam);
+                }
+
+                using var holbolt = new SqliteConnection(
+                    $"Data Source={zam}");
+
                 holbolt.Open();
 
                 using var command = holbolt.CreateCommand();
 
                 command.CommandText = @"
-        ATTACH DATABASE @saved AS sv;
+                    ATTACH DATABASE @saved AS sv;
 
-        INSERT OR IGNORE INTO sv.saved_words
-            (id, eng, mon, rus)
-        SELECT id, eng, mon, rus
-        FROM words
-        WHERE eng = @eng;";
+                    INSERT OR IGNORE INTO sv.saved_words
+                        (id, eng, mon, rus)
+                    SELECT id, eng, mon, rus
+                    FROM words
+                    WHERE eng = @eng;";
 
                 command.Parameters.AddWithValue("@saved", savedZam);
                 command.Parameters.AddWithValue("@eng", English.Text.Trim());
 
-                int too = command.ExecuteNonQuery();
+                command.ExecuteNonQuery();
 
                 MessageBox.Show("Хадгалах үйлдэл хийгдлээ!");
             }

@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Dictionary/Dictionary.csproj" />
+  <Project Path="ToliSetup/ToliSetup.vdproj" Type="Installer">
+    <Build Solution="Release|*" />
+  </Project>
 </Solution>

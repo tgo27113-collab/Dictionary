@@ -10,14 +10,13 @@
 
   <ItemGroup>
     <None Remove="saved.db" />
-    <None Remove="words %281%29.db" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="saved.db">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="words (1).db">
+    <Content Include="words.db">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
